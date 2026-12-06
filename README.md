@@ -151,3 +151,7 @@ Tests use parser fixtures, mock command construction and temporary files. They n
 MIT — see [LICENSE](LICENSE).
 
 Русская документация: [README_RU.md](README_RU.md).
+
+## Автор
+
+made by Unc00lkid -- @meitler
