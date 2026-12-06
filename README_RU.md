@@ -151,3 +151,7 @@ cargo build --release
 MIT — см. [LICENSE](LICENSE).
 
 English documentation: [README.md](README.md).
+
+## Автор
+
+made by Unc00lkid -- @meitler
