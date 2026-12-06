@@ -1,0 +1,30 @@
+[package]
+name = "raven"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.80"
+description = "RAVEN — A Package Manager for Arch Linux"
+license = "MIT"
+repository = "https://github.com/CONFIGURE-ME/RAVEN"
+
+[[bin]]
+name = "instl"
+path = "src/main.rs"
+
+[dependencies]
+anyhow = "1.0"
+crossterm = "0.28"
+ratatui = "0.29"
+serde = { version = "1.0", features = ["derive"] }
+sys-locale = "0.3"
+thiserror = "2.0"
+toml = "0.8"
+unicode-width = "0.2"
+
+[dev-dependencies]
+tempfile = "3.14"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = true

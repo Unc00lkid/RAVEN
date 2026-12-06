@@ -1,0 +1,9 @@
+pub mod install;
+pub mod installed;
+pub mod main_menu;
+pub mod package_details;
+pub mod progress;
+pub mod remove;
+pub mod search;
+pub mod settings;
+pub mod update;
