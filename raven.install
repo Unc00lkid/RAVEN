@@ -1,0 +1,29 @@
+# Compatibility links are created on the target system, not packaged. This
+# prevents pacman file conflicts when /usr/bin/instl already exists.
+
+raven_create_legacy_link() {
+  if [ ! -e /usr/bin/instl ] && [ ! -L /usr/bin/instl ]; then
+    ln -s raven /usr/bin/instl
+    mkdir -p /usr/share/raven
+    printf 'RAVEN_LEGACY_LINK=1\n' >/usr/share/raven/instl-link-owned
+  fi
+}
+
+post_install() {
+  raven_create_legacy_link
+}
+
+post_upgrade() {
+  raven_create_legacy_link
+}
+
+pre_remove() {
+  if [ -f /usr/share/raven/instl-link-owned ] \
+      && [ ! -L /usr/share/raven/instl-link-owned ] \
+      && grep -qx 'RAVEN_LEGACY_LINK=1' /usr/share/raven/instl-link-owned; then
+    if [ -L /usr/bin/instl ] && [ "$(readlink /usr/bin/instl)" = "raven" ]; then
+      rm -f /usr/bin/instl
+    fi
+    rm -f /usr/share/raven/instl-link-owned
+  fi
+}

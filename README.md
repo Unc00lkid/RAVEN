@@ -2,7 +2,7 @@
 
 [English](README.md) · [Русский](README_RU.md)
 
-**RAVEN — A Package Manager for Arch Linux.** The executable is named `instl`.
+**RAVEN — A Package Manager for Arch Linux.** The executable is named `raven`.
 
 RAVEN is a keyboard- and mouse-driven terminal UI with a custom monochrome ASCII identity. It uses Arch Linux's real package-management tools instead of reimplementing dependency resolution.
 
@@ -42,7 +42,7 @@ cd RAVEN
 bash scripts/install.sh --user
 ```
 
-The installer builds the release binary and places it at `~/.local/bin/instl`. It does not modify shell startup files. If `~/.local/bin` is not already in your `PATH`, add it once:
+The installer builds the release binary and places it at `~/.local/bin/raven`. It does not modify shell startup files. If `~/.local/bin` is not already in your `PATH`, add it once:
 
 **Bash** (`~/.bashrc`):
 
@@ -64,7 +64,7 @@ source ~/.zshrc
 fish_add_path ~/.local/bin
 ```
 
-Open a new terminal if the command is still not found. Then start RAVEN with `instl`.
+The installer prints these instructions automatically and exits with a warning status if `raven` cannot yet be found through `PATH`. It never changes shell configuration files itself and reports **RAVEN is ready** only when the new command actually resolves to the installed binary. Open a new terminal if necessary, then start RAVEN with `raven`.
 
 For a root-run system installation (do **not** run RAVEN itself as root):
 
@@ -72,7 +72,7 @@ For a root-run system installation (do **not** run RAVEN itself as root):
 sudo ./scripts/install.sh --system
 ```
 
-This installs only `/usr/bin/instl`; it never touches `/usr/bin/install`.
+This installs `/usr/bin/raven` and never touches `/usr/bin/install`. For compatibility, the installers also create an `instl -> raven` symbolic link when that legacy path is free or already belongs to RAVEN. Existing unrelated files and links are left unchanged.
 
 ### Arch package
 
@@ -81,7 +81,7 @@ The supplied `PKGBUILD` is a template and is not yet a ready-to-publish package 
 ## Run
 
 ```sh
-instl
+raven
 ```
 
 Start RAVEN as a normal user. The TUI temporarily leaves the alternate screen during transactions so sudo, pacman, yay and Flatpak can use the actual terminal. Answer their prompts directly. After reviewing the output, press Enter to return to RAVEN.
@@ -117,6 +117,7 @@ Operation logs and history exist only for the current process and disappear when
 ## Safety
 
 - No automatic installation, removal, update or cache cleanup.
+- The install scripts keep a SHA-256 ownership manifest. Existing binaries and license files are replaced or removed only when they match the previous RAVEN installation; unconfirmed files abort the operation unchanged. Installer transactions restore all touched files and the previous manifest if any step fails.
 - No `sh -c` construction from package names or paths.
 - No homemade sudo password field and no password storage.
 - No `pacman -Rdd` or forced removal of protected components.
@@ -133,7 +134,7 @@ Operation logs and history exist only for the current process and disappear when
 sudo ./scripts/uninstall.sh --system
 ```
 
-This removes the executable and installed license. It does not delete `~/.config/raven/config.toml`; remove that file manually if desired.
+This removes the `raven` executable, its installed license and only the legacy `instl` link if it points to RAVEN. It does not delete `~/.config/raven/config.toml`; remove that file manually if desired.
 
 ## Development checks
 
@@ -142,6 +143,7 @@ cargo fmt --check
 cargo clippy --all-targets --all-features -- -D warnings
 cargo test
 cargo build --release
+bash tests/install_scripts_test.sh
 ```
 
 Tests use parser fixtures, mock command construction and temporary files. They never install or remove real packages.

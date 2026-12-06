@@ -26,6 +26,7 @@ pub fn draw(frame: &mut Frame, area: Rect, app: &App) {
     } else {
         let shadow = LOGO
             .lines()
+            .take(LOGO.lines().count().saturating_sub(1))
             .map(|line| Line::styled(line.to_owned(), Theme::shadow()))
             .collect::<Vec<_>>();
         let shadow_area = Rect::new(
@@ -44,7 +45,6 @@ pub fn draw(frame: &mut Frame, area: Rect, app: &App) {
             .lines()
             .map(|line| Line::styled(line.to_owned(), Theme::title()))
             .collect::<Vec<_>>();
-        lines.push(Line::raw(""));
         lines.push(Line::styled(app.i18n.text("app.subtitle"), Theme::muted()));
         frame.render_widget(
             Paragraph::new(lines)
@@ -66,5 +66,44 @@ mod tests {
         assert!(widths.iter().all(|width| *width == widths[0]));
         assert!(LOGO.is_ascii());
         assert!(LOGO.contains('#'));
+    }
+
+    #[test]
+    fn subtitle_is_directly_below_logo_and_centered() {
+        let app = App::new(crate::config::Config {
+            language: crate::config::Language::English,
+            ..crate::config::Config::default()
+        })
+        .unwrap();
+        let backend = ratatui::backend::TestBackend::new(100, FULL_HEIGHT);
+        let mut terminal = ratatui::Terminal::new(backend).unwrap();
+        terminal
+            .draw(|frame| draw(frame, frame.area(), &app))
+            .unwrap();
+        let subtitle = app.i18n.text("app.subtitle");
+        let start = (100 - UnicodeWidthStr::width(subtitle) as u16) / 2;
+        for (offset, character) in subtitle.chars().enumerate() {
+            assert_eq!(
+                terminal
+                    .backend()
+                    .buffer()
+                    .cell((start + offset as u16, 9))
+                    .unwrap()
+                    .symbol(),
+                character.to_string()
+            );
+        }
+
+        let backend = ratatui::backend::TestBackend::new(40, 2);
+        let mut terminal = ratatui::Terminal::new(backend).unwrap();
+        terminal
+            .draw(|frame| draw(frame, frame.area(), &app))
+            .unwrap();
+        assert!(terminal
+            .backend()
+            .buffer()
+            .content()
+            .iter()
+            .any(|cell| { cell.symbol() == "R" }));
     }
 }

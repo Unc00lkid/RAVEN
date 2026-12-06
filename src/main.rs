@@ -26,7 +26,7 @@ fn run() -> anyhow::Result<()> {
         anyhow::bail!("do not run RAVEN as root; start it as a normal user and let sudo ask for privileges only when needed");
     }
     if !terminal::stdin_is_terminal() {
-        anyhow::bail!("instl must be run in an interactive terminal");
+        anyhow::bail!("raven must be run in an interactive terminal");
     }
     let config = Config::load()?;
     let _guard = terminal::TerminalGuard;
