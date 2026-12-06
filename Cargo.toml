@@ -5,7 +5,7 @@ edition = "2021"
 rust-version = "1.80"
 description = "RAVEN — A Package Manager for Arch Linux"
 license = "MIT"
-repository = "https://github.com/CONFIGURE-ME/RAVEN"
+repository = "https://github.com/Unc00lkid/RAVEN"
 
 [[bin]]
 name = "instl"

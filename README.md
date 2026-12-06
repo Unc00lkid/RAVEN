@@ -1,5 +1,7 @@
 # RAVEN
 
+[English](README.md) · [Русский](README_RU.md)
+
 **RAVEN — A Package Manager for Arch Linux.** The executable is named `instl`.
 
 RAVEN is a keyboard- and mouse-driven terminal UI with a custom monochrome ASCII identity. It uses Arch Linux's real package-management tools instead of reimplementing dependency resolution.
@@ -35,13 +37,34 @@ AUR packages are community-maintained and are not officially supported by Arch L
 ## Build and install
 
 ```sh
-git clone <published-repository-url> RAVEN
+git clone https://github.com/Unc00lkid/RAVEN.git
 cd RAVEN
-cargo build --release --locked
-./scripts/install.sh --user
+bash scripts/install.sh --user
 ```
 
-The user installation places the executable at `~/.local/bin/instl`. The script warns if that directory is not in `PATH`.
+The installer builds the release binary and places it at `~/.local/bin/instl`. It does not modify shell startup files. If `~/.local/bin` is not already in your `PATH`, add it once:
+
+**Bash** (`~/.bashrc`):
+
+```sh
+echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.bashrc
+source ~/.bashrc
+```
+
+**Zsh** (`~/.zshrc`):
+
+```sh
+echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.zshrc
+source ~/.zshrc
+```
+
+**Fish**:
+
+```fish
+fish_add_path ~/.local/bin
+```
+
+Open a new terminal if the command is still not found. Then start RAVEN with `instl`.
 
 For a root-run system installation (do **not** run RAVEN itself as root):
 
@@ -53,7 +76,7 @@ This installs only `/usr/bin/instl`; it never touches `/usr/bin/install`.
 
 ### Arch package
 
-The supplied `PKGBUILD` contains intentionally explicit placeholders for the unpublished source archive and maintainer URL. Set `source`, `sha256sums`, `url` and maintainer information to real published values, then run `makepkg -si`. The package build uses locked dependencies and runs the test suite.
+The supplied `PKGBUILD` is a template and is not yet a ready-to-publish package recipe: its source archive, checksum and maintainer field still need to be prepared for a tagged release. Until then, use the source installation instructions above.
 
 ## Run
 

@@ -1,5 +1,7 @@
 # RAVEN
 
+[Русский](README_RU.md) · [English](README.md)
+
 **RAVEN — менеджер пакетов для Arch Linux.** Исполняемый файл называется `instl`.
 
 RAVEN — терминальное приложение с клавиатурной и мышевой навигацией, монохромным оформлением и собственным ASCII-логотипом. Для разрешения зависимостей и транзакций используются штатные инструменты Arch Linux.
@@ -35,13 +37,34 @@ RAVEN предлагает установить yay или Flatpak только 
 ## Сборка и установка
 
 ```sh
-git clone <адрес-опубликованного-репозитория> RAVEN
+git clone https://github.com/Unc00lkid/RAVEN.git
 cd RAVEN
-cargo build --release --locked
-./scripts/install.sh --user
+bash scripts/install.sh --user
 ```
 
-Пользовательский вариант устанавливает `~/.local/bin/instl` и предупреждает, если каталога нет в `PATH`.
+Установщик сам собирает release-версию и помещает исполняемый файл в `~/.local/bin/instl`. Он не изменяет конфигурацию оболочки автоматически. Если `~/.local/bin` ещё не входит в `PATH`, добавьте его один раз.
+
+**Bash** (`~/.bashrc`):
+
+```sh
+echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.bashrc
+source ~/.bashrc
+```
+
+**Zsh** (`~/.zshrc`):
+
+```sh
+echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.zshrc
+source ~/.zshrc
+```
+
+**Fish**:
+
+```fish
+fish_add_path ~/.local/bin
+```
+
+Если команда `instl` всё ещё не находится, откройте новый терминал. После этого запускайте программу обычной командой `instl`.
 
 Системная установка (сам RAVEN запускать от root нельзя):
 
@@ -53,7 +76,7 @@ sudo ./scripts/install.sh --system
 
 ### Пакет Arch Linux
 
-В `PKGBUILD` намеренно оставлены явные placeholders для ещё не опубликованного архива, URL и maintainer. Укажите реальные `source`, `sha256sums`, `url` и maintainer, затем выполните `makepkg -si`. Сборка использует locked-зависимости и запускает тесты.
+`PKGBUILD` пока является шаблоном, а не готовым рецептом для публикации: для tagged-релиза ещё нужно подготовить исходный архив, его checksum и данные maintainer. Пока используйте установку из исходников, описанную выше.
 
 ## Запуск
 
