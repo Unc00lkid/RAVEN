@@ -158,6 +158,6 @@ MIT — see [LICENSE](LICENSE).
 
 Русская документация: [README_RU.md](README_RU.md).
 
-## Автор
+## Author
 
 made by Unc00lkid -- @meitler
