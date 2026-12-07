@@ -32,6 +32,18 @@ impl Language {
 #[serde(rename_all = "lowercase")]
 pub enum Theme {
     Monochrome,
+    Light,
+    Adaptive,
+}
+
+impl Theme {
+    pub fn next(self) -> Self {
+        match self {
+            Self::Monochrome => Self::Light,
+            Self::Light => Self::Adaptive,
+            Self::Adaptive => Self::Monochrome,
+        }
+    }
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -165,6 +177,21 @@ mod tests {
         config.search_delay_ms = 300;
         config.aur_helper_path.clear();
         assert!(config.validate().is_err());
+    }
+
+    #[test]
+    fn adaptive_mode_is_saved_as_a_mode_and_theme_cycles() {
+        let directory = tempfile::tempdir().unwrap();
+        let path = directory.path().join("config.toml");
+        let config = Config {
+            theme: Theme::Adaptive,
+            ..Config::default()
+        };
+        config.save_to(&path).unwrap();
+        assert_eq!(Config::load_from(&path).unwrap().theme, Theme::Adaptive);
+        assert_eq!(Theme::Monochrome.next(), Theme::Light);
+        assert_eq!(Theme::Light.next(), Theme::Adaptive);
+        assert_eq!(Theme::Adaptive.next(), Theme::Monochrome);
     }
 
     #[test]

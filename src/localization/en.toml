@@ -111,6 +111,8 @@
 "settings.english" = "English"
 "settings.russian" = "Русский"
 "settings.monochrome" = "Monochrome"
+"settings.light" = "Light"
+"settings.adaptive" = "Adaptive"
 "settings.enabled" = "Enabled"
 "settings.disabled" = "Disabled"
 "settings.edit_path" = "Edit AUR helper path"

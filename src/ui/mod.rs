@@ -117,19 +117,32 @@ mod tests {
             Screen::LocalBrowser,
             Screen::Progress,
         ];
-        for (width, height) in [(100, 35), (39, 9)] {
-            for screen in screens {
-                app.screen = screen;
-                app.search_mode = SearchMode::Install;
-                let backend = TestBackend::new(width, height);
-                let mut terminal = Terminal::new(backend).unwrap();
-                terminal
-                    .draw(|frame| {
-                        let mut hits = Vec::new();
-                        render(frame, &app, &mut hits);
-                    })
-                    .unwrap();
+        for choice in [
+            crate::config::Theme::Monochrome,
+            crate::config::Theme::Light,
+            crate::config::Theme::Adaptive,
+        ] {
+            app.config.theme = choice;
+            theme::Theme::apply(choice);
+            for (width, height) in [(100, 35), (39, 9)] {
+                for screen in screens {
+                    app.screen = screen;
+                    app.search_mode = SearchMode::Install;
+                    let backend = TestBackend::new(width, height);
+                    let mut terminal = Terminal::new(backend).unwrap();
+                    terminal
+                        .draw(|frame| {
+                            let mut hits = Vec::new();
+                            render(frame, &app, &mut hits);
+                        })
+                        .unwrap();
+                    assert_eq!(
+                        terminal.backend().buffer().cell((0, 0)).unwrap().style().bg,
+                        Some(theme::Theme::palette().background)
+                    );
+                }
             }
         }
+        theme::Theme::apply(crate::config::Theme::Monochrome);
     }
 }

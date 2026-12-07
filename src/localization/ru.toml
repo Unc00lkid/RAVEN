@@ -111,6 +111,8 @@
 "settings.english" = "English"
 "settings.russian" = "Русский"
 "settings.monochrome" = "Монохромная"
+"settings.light" = "Светлая"
+"settings.adaptive" = "Адаптивная"
 "settings.enabled" = "Включена"
 "settings.disabled" = "Отключена"
 "settings.edit_path" = "Изменить путь к AUR-помощнику"

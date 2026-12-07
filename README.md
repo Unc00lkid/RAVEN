@@ -114,6 +114,8 @@ Settings are created on first launch at `~/.config/raven/config.toml` (respectin
 
 Other settings include search debounce delay, results per page, mouse support, cache warning threshold and yay path. Changes are saved immediately; existing configuration is loaded rather than overwritten on launch.
 
+The theme setting provides **Monochrome** (the default signature palette), **Light**, and **Adaptive**. Adaptive reads the freedesktop color-scheme through XDG Desktop Portal, with desktop-setting fallbacks and Monochrome when no preference is available. It checks for system changes every five seconds and is saved as `adaptive`, not as a resolved palette. `RAVEN_SYSTEM_THEME=dark|light` can be used to override detection for testing.
+
 Operation logs and history exist only for the current process and disappear when RAVEN exits.
 
 ## Safety

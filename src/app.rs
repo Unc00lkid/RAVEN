@@ -157,10 +157,12 @@ pub struct App {
     update_rx: Option<Receiver<std::result::Result<Vec<UpdateInfo>, String>>>,
     cache_dismissed_for_session: bool,
     cache_remind_after: Option<Instant>,
+    last_theme_refresh: Instant,
 }
 
 impl App {
     pub fn new(config: Config) -> Result<Self> {
+        crate::ui::theme::Theme::apply(config.theme);
         let i18n = Localization::new(config.language)?;
         let file_directory = std::env::var_os("HOME")
             .map(PathBuf::from)
@@ -223,6 +225,7 @@ impl App {
             update_rx: None,
             cache_dismissed_for_session: false,
             cache_remind_after: None,
+            last_theme_refresh: Instant::now(),
         };
         app.load_file_directory()?;
         app.cache_size = crate::system::cache::cache_size().ok();
@@ -238,6 +241,14 @@ impl App {
 
     pub fn run(&mut self, terminal: &mut RavenTerminal) -> Result<()> {
         while !self.should_quit {
+            if self.config.theme == crate::config::Theme::Adaptive
+                && self.last_theme_refresh.elapsed() >= Duration::from_secs(5)
+            {
+                self.last_theme_refresh = Instant::now();
+                if crate::ui::theme::Theme::apply(self.config.theme) {
+                    terminal.clear()?;
+                }
+            }
             self.process_background();
             self.maybe_start_search();
             let mut hit_areas = Vec::new();
@@ -927,7 +938,9 @@ impl App {
                     self.save_config();
                 }
                 1 => {
-                    // Monochrome is intentionally the only theme in version 1.0.
+                    self.config.theme = self.config.theme.next();
+                    crate::ui::theme::Theme::apply(self.config.theme);
+                    terminal.clear()?;
                     self.save_config();
                 }
                 2 => {
@@ -951,6 +964,12 @@ impl App {
                 0 => {
                     self.config.language = self.config.language.toggle();
                     self.i18n = Localization::new(self.config.language)?;
+                    self.save_config();
+                }
+                1 => {
+                    self.config.theme = self.config.theme.next();
+                    crate::ui::theme::Theme::apply(self.config.theme);
+                    terminal.clear()?;
                     self.save_config();
                 }
                 2 => {

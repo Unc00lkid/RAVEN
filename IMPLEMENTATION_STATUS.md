@@ -10,6 +10,7 @@ RAVEN 0.1.0 is a feature-complete release candidate. Version 1.0 is not declared
 - Main menu, keyboard/mouse navigation, global help/log/refresh/exit keys, dynamically centered panel content and small-terminal rendering.
 - Uniform `[y/N]` confirmation for package/system operations; Enter opens the next details/confirmation stage, N or default Enter cancels, and only Y executes the real terminal-handled transaction.
 - Short `THE JASON` startup animation made from progressively revealed `#` characters, skipped for arguments, internal processes and non-interactive use.
+- Centralized Monochrome, Light and Adaptive palettes shared by every component; immediate settings switching, persisted adaptive mode, XDG Desktop Portal detection and five-second runtime refresh.
 - English and Russian TOML localization with matching-key tests.
 - Persistent validated TOML configuration, system-locale detection and immediate settings saving.
 - Debounced asynchronous live search with stale-response rejection.
@@ -34,7 +35,7 @@ All completed successfully on Arch Linux with stable Rust 1.100.1:
 ```text
 cargo fmt --check
 cargo clippy --all-targets --all-features -- -D warnings
-cargo test                         # 59 tests passed
+cargo test                         # 63 tests passed
 cargo build --release
 ```
 

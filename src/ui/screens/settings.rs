@@ -22,7 +22,13 @@ pub fn draw(frame: &mut Frame, area: Rect, app: &App, hits: &mut Vec<HitArea>) {
                 Language::Russian => "settings.russian",
             })
             .to_owned(),
-        app.i18n.text("settings.monochrome").to_owned(),
+        app.i18n
+            .text(match app.config.theme {
+                crate::config::Theme::Monochrome => "settings.monochrome",
+                crate::config::Theme::Light => "settings.light",
+                crate::config::Theme::Adaptive => "settings.adaptive",
+            })
+            .to_owned(),
         app.i18n
             .text(if app.config.mouse_support {
                 "settings.enabled"

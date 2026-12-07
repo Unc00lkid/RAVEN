@@ -29,6 +29,7 @@ fn run() -> anyhow::Result<()> {
         anyhow::bail!("raven must be run in an interactive terminal");
     }
     let config = Config::load()?;
+    ui::theme::Theme::apply(config.theme);
     let _guard = terminal::TerminalGuard;
     let mut terminal = terminal::initialize(config.mouse_support)?;
     let play_animation = std::env::args_os().len() == 1
