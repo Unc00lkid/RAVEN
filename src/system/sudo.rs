@@ -408,4 +408,29 @@ mod tests {
         assert_eq!(commands[0].args, ["pacman", "-Rs", "--", "demo"]);
         assert!(!commands[0].args.iter().any(|arg| arg.contains("dd")));
     }
+
+    #[test]
+    fn flatpak_commands_use_real_application_ids_and_optional_cleanup() {
+        let mut package = package("Discord", PackageSource::Flatpak);
+        package.reference = Some("com.discordapp.Discord".into());
+        package.repository = "flathub".into();
+        let install = install_commands(&[package.clone()], "yay");
+        assert_eq!(
+            install[0].args,
+            ["install", "--", "flathub", "com.discordapp.Discord"]
+        );
+        let remove = remove_commands(&[package], true);
+        assert_eq!(
+            remove[0].args,
+            ["uninstall", "--", "com.discordapp.Discord"]
+        );
+        assert_eq!(remove[1].args, ["uninstall", "--unused"]);
+    }
+
+    #[test]
+    fn failed_child_process_is_reported_without_hiding_output() {
+        let (status, log) = run_interactive("false", &[]).unwrap();
+        assert!(!status.success());
+        assert!(log.iter().any(|line| line.contains("Process status")));
+    }
 }

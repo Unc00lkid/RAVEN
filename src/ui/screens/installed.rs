@@ -1,6 +1,7 @@
 use crate::app::{App, InstalledSort, Screen};
 use crate::package::models::format_size;
 use crate::ui::components::panel;
+use crate::ui::layout::vertical_content;
 use crate::ui::theme::Theme;
 use crate::ui::{ClickAction, HitArea};
 use ratatui::layout::{Constraint, Layout, Rect};
@@ -48,7 +49,7 @@ pub fn draw(frame: &mut Frame, area: Rect, app: &App, hits: &mut Vec<HitArea>) {
     if visible.is_empty() {
         frame.render_widget(
             Paragraph::new(app.i18n.text("installed.empty")).style(Theme::muted()),
-            inner,
+            vertical_content(inner, 1),
         );
         return;
     }

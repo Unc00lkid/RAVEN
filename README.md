@@ -84,7 +84,7 @@ The supplied `PKGBUILD` is a template and is not yet a ready-to-publish package 
 raven
 ```
 
-Start RAVEN as a normal user. The TUI temporarily leaves the alternate screen during transactions so sudo, pacman, yay and Flatpak can use the actual terminal. Answer their prompts directly. After reviewing the output, press Enter to return to RAVEN.
+Start RAVEN as a normal user. A short monochrome `THE JASON` ASCII animation plays on ordinary interactive startup. It is skipped for arguments, non-interactive invocation, and when `RAVEN_INTERNAL` or `RAVEN_SKIP_ANIMATION` is set. The TUI temporarily leaves the alternate screen during transactions so sudo, pacman, yay and Flatpak can use the actual terminal. Answer their prompts directly. After reviewing the output, press Enter to return to RAVEN.
 
 ## Keys
 
@@ -98,7 +98,9 @@ Start RAVEN as a normal user. The TUI temporarily leaves the alternate screen du
 | F1 | Help |
 | F2 | Current operation log |
 | F5 | Refresh search, installed list or updates |
-| F6 | Continue / confirm |
+| F6 | Continue to confirmation |
+| Y | Confirm the pending operation |
+| N / Enter on `[y/N]` | Cancel the pending operation |
 | F10 | Exit |
 | S | Cycle sorting in Installed packages |
 | D | Toggle normal / unused-dependency removal mode |

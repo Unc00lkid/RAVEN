@@ -1,6 +1,7 @@
 use crate::app::App;
 use crate::package::models::format_size;
 use crate::ui::components::panel;
+use crate::ui::layout::{vertical_content, wrapped_height};
 use crate::ui::theme::Theme;
 use ratatui::layout::Rect;
 use ratatui::text::{Line, Span};
@@ -97,11 +98,17 @@ pub fn draw(frame: &mut Frame, area: Rect, app: &App) {
             Theme::muted(),
         ));
     }
+    let content_height = wrapped_height(&lines, inner.width);
+    let content_area = if app.details_scroll == 0 && content_height < inner.height {
+        vertical_content(inner, content_height)
+    } else {
+        inner
+    };
     frame.render_widget(
         Paragraph::new(lines)
             .scroll((app.details_scroll, 0))
             .wrap(Wrap { trim: false }),
-        inner,
+        content_area,
     );
 }
 

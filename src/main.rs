@@ -31,6 +31,12 @@ fn run() -> anyhow::Result<()> {
     let config = Config::load()?;
     let _guard = terminal::TerminalGuard;
     let mut terminal = terminal::initialize(config.mouse_support)?;
+    let play_animation = std::env::args_os().len() == 1
+        && std::env::var_os("RAVEN_INTERNAL").is_none()
+        && std::env::var_os("RAVEN_SKIP_ANIMATION").is_none();
+    if play_animation {
+        ui::startup::play(&mut terminal)?;
+    }
     let mut app = App::new(config)?;
     app.run(&mut terminal)?;
     terminal::suspend(&mut terminal)?;

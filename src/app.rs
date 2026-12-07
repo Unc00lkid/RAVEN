@@ -597,29 +597,40 @@ impl App {
                     self.toggle_package(package);
                 }
             }
-            Action::Continue => {
-                if self.details_return == Screen::Search
-                    && (self.search_mode == SearchMode::Search || self.selected.is_empty())
-                {
-                    if let Some(package) = self.details.clone() {
-                        if !self
-                            .selected
-                            .iter()
-                            .any(|selected| selected.selection_key() == package.selection_key())
-                        {
-                            self.toggle_package(package);
-                        }
-                    }
-                }
-                if self.details_return == Screen::Remove || self.details_return == Screen::Installed
-                {
-                    self.prepare_confirmation(ConfirmKind::Remove);
-                } else {
-                    self.prepare_confirmation(ConfirmKind::Install);
-                }
-            }
+            Action::Enter => self.open_details_confirmation(true),
+            Action::Continue => self.open_details_confirmation(false),
             _ => {}
         }
+    }
+
+    fn open_details_confirmation(&mut self, single_package: bool) {
+        let Some(package) = self.details.clone() else {
+            return;
+        };
+        if single_package {
+            self.selected.clear();
+        }
+        if !self
+            .selected
+            .iter()
+            .any(|selected| selected.selection_key() == package.selection_key())
+        {
+            self.toggle_package(package.clone());
+        }
+        if !self
+            .selected
+            .iter()
+            .any(|selected| selected.selection_key() == package.selection_key())
+        {
+            return;
+        }
+        let kind =
+            if self.details_return == Screen::Remove || self.details_return == Screen::Installed {
+                ConfirmKind::Remove
+            } else {
+                ConfirmKind::Install
+            };
+        self.prepare_confirmation(kind);
     }
 
     fn handle_installed(&mut self, action: Action) {
@@ -706,8 +717,10 @@ impl App {
             Action::Refresh => self.refresh_updates(),
             Action::Continue | Action::Enter if !self.updates.is_empty() => {
                 self.confirm_kind = ConfirmKind::Update;
+                self.confirmation_return = Screen::Update;
                 self.preview.clear();
                 self.preview_scroll = 0;
+                self.message = None;
                 self.screen = Screen::Confirmation;
             }
             Action::Escape => self.screen = Screen::MainMenu,
@@ -724,9 +737,15 @@ impl App {
         }
         self.confirm_kind = kind;
         self.confirmation_return = match kind {
-            ConfirmKind::Install => Screen::Search,
+            ConfirmKind::Install => {
+                if self.screen == Screen::Details {
+                    Screen::Details
+                } else {
+                    Screen::Search
+                }
+            }
             ConfirmKind::Remove => match self.screen {
-                Screen::Details => self.details_return,
+                Screen::Details => Screen::Details,
                 Screen::Installed => Screen::Installed,
                 _ => Screen::Remove,
             },
@@ -741,6 +760,7 @@ impl App {
             ConfirmKind::CleanCache => String::new(),
         };
         self.selected_index = 0;
+        self.message = None;
         self.screen = Screen::Confirmation;
     }
 
@@ -818,7 +838,7 @@ impl App {
 
     fn handle_confirmation(&mut self, action: Action, terminal: &mut RavenTerminal) -> Result<()> {
         match action {
-            Action::Escape => self.screen = self.confirmation_return,
+            Action::Escape | Action::Character('n' | 'N') => self.screen = self.confirmation_return,
             Action::Up => {
                 if self.confirm_kind == ConfirmKind::Update {
                     self.preview_scroll = self.preview_scroll.saturating_sub(1);
@@ -838,10 +858,7 @@ impl App {
                 self.selected.remove(index);
                 self.selected_index = self.selected_index.saturating_sub(1);
                 if self.selected.is_empty() {
-                    self.screen = match self.confirm_kind {
-                        ConfirmKind::Install => Screen::Search,
-                        _ => Screen::Remove,
-                    };
+                    self.screen = self.confirmation_return;
                 } else {
                     self.preview = match self.confirm_kind {
                         ConfirmKind::Install => self.install_preview(),
@@ -852,7 +869,11 @@ impl App {
             }
             Action::PageUp => self.preview_scroll = self.preview_scroll.saturating_sub(10),
             Action::PageDown => self.preview_scroll = self.preview_scroll.saturating_add(10),
-            Action::Enter | Action::Continue => {
+            Action::Enter => self.screen = self.confirmation_return,
+            Action::Continue => {
+                self.message = Some(self.i18n.text("message.confirmation_required").to_owned());
+            }
+            Action::Character('y' | 'Y') => {
                 let kind = match self.confirm_kind {
                     ConfirmKind::Install => OperationKind::Install,
                     ConfirmKind::Remove => OperationKind::Remove,
@@ -860,6 +881,9 @@ impl App {
                     ConfirmKind::CleanCache => OperationKind::CleanCache,
                 };
                 self.run_operation(kind, terminal)?;
+            }
+            Action::Character(_) => {
+                self.message = Some(self.i18n.text("message.confirmation_required").to_owned());
             }
             _ => {}
         }
@@ -1250,7 +1274,9 @@ impl App {
                         self.overlay = None;
                         if crate::package::command_exists("paccache") {
                             self.confirm_kind = ConfirmKind::CleanCache;
+                            self.confirmation_return = Screen::MainMenu;
                             self.preview.clear();
+                            self.message = None;
                             self.screen = Screen::Confirmation;
                         } else {
                             self.message = Some(self.i18n.text("cache.missing").to_owned());
@@ -1445,7 +1471,7 @@ impl App {
                 self.dialog_index = index;
                 self.handle_action(Action::Enter, terminal)?;
             }
-            ClickAction::Confirm => self.handle_action(Action::Continue, terminal)?,
+            ClickAction::Confirm => self.handle_action(Action::Character('y'), terminal)?,
             ClickAction::Back => self.handle_action(Action::Escape, terminal)?,
             ClickAction::Update => {
                 if !self.updates.is_empty() {
@@ -1455,6 +1481,31 @@ impl App {
             }
         }
         Ok(())
+    }
+
+    pub fn confirmation_question(&self) -> String {
+        match self.confirm_kind {
+            ConfirmKind::Install | ConfirmKind::Remove if self.selected.len() == 1 => {
+                let key = if self.confirm_kind == ConfirmKind::Install {
+                    "confirm.install_one"
+                } else {
+                    "confirm.remove_one"
+                };
+                self.i18n
+                    .replace(key, &[("package", self.selected[0].name.as_str())])
+            }
+            ConfirmKind::Install | ConfirmKind::Remove => {
+                let key = if self.confirm_kind == ConfirmKind::Install {
+                    "confirm.install_many"
+                } else {
+                    "confirm.remove_many"
+                };
+                self.i18n
+                    .replace(key, &[("count", &self.selected.len().to_string())])
+            }
+            ConfirmKind::Update => self.i18n.text("confirm.update_question").to_owned(),
+            ConfirmKind::CleanCache => self.i18n.text("confirm.cache_question").to_owned(),
+        }
     }
 
     pub fn operation_name(&self, kind: OperationKind) -> &str {
@@ -1525,5 +1576,41 @@ mod tests {
         app.prepare_confirmation(ConfirmKind::Install);
         assert_ne!(app.screen, Screen::Confirmation);
         assert!(app.message.is_some());
+    }
+
+    #[test]
+    fn confirmation_question_names_the_package() {
+        let mut app = app();
+        app.selected = vec![Package::new("Discord", PackageSource::Official)];
+        app.confirm_kind = ConfirmKind::Install;
+        assert_eq!(
+            app.confirmation_question(),
+            "Install package Discord? [y/N]"
+        );
+        app.confirm_kind = ConfirmKind::Remove;
+        assert_eq!(app.confirmation_question(), "Remove package Discord? [y/N]");
+    }
+
+    #[test]
+    fn enter_does_not_confirm_and_n_cancels_without_running_commands() {
+        let mut app = app();
+        app.screen = Screen::Confirmation;
+        app.confirmation_return = Screen::Details;
+        app.confirm_kind = ConfirmKind::Install;
+        app.selected = vec![Package::new("Discord", PackageSource::Official)];
+        let backend = ratatui::backend::CrosstermBackend::new(std::io::stdout());
+        let mut terminal = ratatui::Terminal::new(backend).unwrap();
+
+        app.handle_confirmation(Action::Continue, &mut terminal)
+            .unwrap();
+        assert_eq!(app.screen, Screen::Confirmation);
+        assert!(app.message.is_some());
+        app.handle_confirmation(Action::Enter, &mut terminal)
+            .unwrap();
+        assert_eq!(app.screen, Screen::Details);
+        app.screen = Screen::Confirmation;
+        app.handle_confirmation(Action::Character('n'), &mut terminal)
+            .unwrap();
+        assert_eq!(app.screen, Screen::Details);
     }
 }

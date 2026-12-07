@@ -1,7 +1,7 @@
 use crate::app::{App, ConfirmKind};
 use crate::package::models::{format_size, PackageSource};
 use crate::ui::components::{button, panel};
-use crate::ui::layout::centered;
+use crate::ui::layout::{centered, vertical_content, wrapped_height};
 use crate::ui::theme::Theme;
 use crate::ui::{ClickAction, HitArea};
 use ratatui::layout::{Constraint, Layout, Rect};
@@ -55,9 +55,20 @@ pub fn draw_confirmation(frame: &mut Frame, area: Rect, app: &App, hits: &mut Ve
         ConfirmKind::Update => "confirm.update_title",
         ConfirmKind::CleanCache => "cache.clean_confirm",
     };
-    let sections = Layout::vertical([Constraint::Min(6), Constraint::Length(3)]).split(area);
+    let sections = Layout::vertical([
+        Constraint::Length(3),
+        Constraint::Min(6),
+        Constraint::Length(3),
+    ])
+    .split(area);
+    let question = Paragraph::new(vec![
+        Line::styled(app.confirmation_question(), Theme::title()),
+        Line::styled(app.i18n.text("confirm.answer_hint"), Theme::muted()),
+    ])
+    .alignment(ratatui::layout::Alignment::Center);
+    frame.render_widget(question, vertical_content(sections[0], 2));
     let columns = Layout::horizontal([Constraint::Percentage(42), Constraint::Percentage(58)])
-        .split(sections[0]);
+        .split(sections[1]);
     let left_title = format!(
         "{} · {}",
         app.i18n.text(title),
@@ -168,15 +179,21 @@ pub fn draw_confirmation(frame: &mut Frame, area: Rect, app: &App, hits: &mut Ve
         }
         ConfirmKind::CleanCache => 0,
     };
+    let selection_height = wrapped_height(&lines, left_inner.width);
+    let selection_area = if selection_scroll == 0 && selection_height < left_inner.height {
+        vertical_content(left_inner, selection_height)
+    } else {
+        left_inner
+    };
     for (index, row) in package_rows {
         if row >= selection_scroll as usize
-            && row < selection_scroll as usize + left_inner.height as usize
+            && row < selection_scroll as usize + selection_area.height as usize
         {
             hits.push(HitArea {
                 area: Rect::new(
-                    left_inner.x,
-                    left_inner.y + (row - selection_scroll as usize) as u16,
-                    left_inner.width,
+                    selection_area.x,
+                    selection_area.y + (row - selection_scroll as usize) as u16,
+                    selection_area.width,
                     1,
                 ),
                 action: ClickAction::Selected(index),
@@ -187,7 +204,7 @@ pub fn draw_confirmation(frame: &mut Frame, area: Rect, app: &App, hits: &mut Ve
         Paragraph::new(lines)
             .scroll((selection_scroll, 0))
             .wrap(Wrap { trim: false }),
-        left_inner,
+        selection_area,
     );
     let preview_block = panel(app.i18n.text("confirm.preview"));
     let preview_inner = preview_block.inner(columns[1]);
@@ -201,15 +218,25 @@ pub fn draw_confirmation(frame: &mut Frame, area: Rect, app: &App, hits: &mut Ve
     } else {
         &app.preview
     };
+    let preview_lines = preview
+        .lines()
+        .map(|line| Line::styled(line.to_owned(), Theme::muted()))
+        .collect::<Vec<_>>();
+    let preview_height = wrapped_height(&preview_lines, preview_inner.width);
+    let preview_area = if app.preview_scroll == 0 && preview_height < preview_inner.height {
+        vertical_content(preview_inner, preview_height)
+    } else {
+        preview_inner
+    };
     frame.render_widget(
-        Paragraph::new(preview)
+        Paragraph::new(preview_lines)
             .scroll((app.preview_scroll, 0))
             .wrap(Wrap { trim: false })
             .style(Theme::muted()),
-        preview_inner,
+        preview_area,
     );
     let buttons = Layout::horizontal([Constraint::Percentage(50), Constraint::Percentage(50)])
-        .split(sections[1]);
+        .split(sections[2]);
     button(
         frame,
         buttons[0],
@@ -254,7 +281,7 @@ pub fn draw_local(frame: &mut Frame, area: Rect, app: &App, hits: &mut Vec<HitAr
     if app.file_entries.is_empty() {
         frame.render_widget(
             Paragraph::new(app.i18n.text("file.empty")).style(Theme::muted()),
-            inner,
+            vertical_content(inner, 1),
         );
         return;
     }

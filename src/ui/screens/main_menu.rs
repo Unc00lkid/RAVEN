@@ -1,6 +1,6 @@
 use crate::app::{App, DependencyKind};
 use crate::ui::components::{button, emblem, panel};
-use crate::ui::layout::centered;
+use crate::ui::layout::{centered, vertical_content, wrapped_height};
 use crate::ui::theme::Theme;
 use crate::ui::{ClickAction, HitArea};
 use ratatui::layout::{Alignment, Constraint, Layout, Rect};
@@ -25,7 +25,8 @@ pub fn draw(frame: &mut Frame, area: Rect, app: &App, hits: &mut Vec<HitArea>) {
     let block = panel(app.i18n.text("menu.choose"));
     let inner = block.inner(menu_area);
     frame.render_widget(block, menu_area);
-    let rows = Layout::vertical([Constraint::Length(2); 7]).split(inner);
+    let menu_content = vertical_content(inner, 14);
+    let rows = Layout::vertical([Constraint::Length(2); 7]).split(menu_content);
     for (index, key) in MENU_KEYS.iter().enumerate() {
         let marker = if index == app.main_index { "›" } else { " " };
         let item = ListItem::new(Line::from(format!(
@@ -87,7 +88,13 @@ pub fn draw(frame: &mut Frame, area: Rect, app: &App, hits: &mut Vec<HitArea>) {
             })
             .collect()
     };
-    frame.render_widget(Paragraph::new(history), history_inner);
+    let history_height = wrapped_height(&history, history_inner.width);
+    let history_area = if history_height < history_inner.height {
+        vertical_content(history_inner, history_height)
+    } else {
+        history_inner
+    };
+    frame.render_widget(Paragraph::new(history), history_area);
 }
 
 pub fn draw_help(frame: &mut Frame, area: Rect, app: &App) {

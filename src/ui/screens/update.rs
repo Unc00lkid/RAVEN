@@ -1,5 +1,6 @@
 use crate::app::App;
 use crate::ui::components::{button, panel};
+use crate::ui::layout::vertical_content;
 use crate::ui::theme::Theme;
 use crate::ui::{ClickAction, HitArea};
 use ratatui::layout::{Constraint, Layout, Rect};
@@ -23,12 +24,12 @@ pub fn draw(frame: &mut Frame, area: Rect, app: &App, hits: &mut Vec<HitArea>) {
     if app.updates_loading {
         frame.render_widget(
             Paragraph::new(app.i18n.text("update.checking")).style(Theme::muted()),
-            inner,
+            vertical_content(inner, 1),
         );
     } else if app.updates.is_empty() {
         frame.render_widget(
             Paragraph::new(app.i18n.text("update.none")).style(Theme::muted()),
-            inner,
+            vertical_content(inner, 1),
         );
     } else {
         let rows = (inner.height as usize / 2).max(1);

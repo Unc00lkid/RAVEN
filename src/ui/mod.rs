@@ -1,6 +1,7 @@
 pub mod components;
 pub mod layout;
 pub mod screens;
+pub mod startup;
 pub mod theme;
 
 use crate::app::{App, Overlay, Screen};

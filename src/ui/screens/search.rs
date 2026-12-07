@@ -1,6 +1,7 @@
 use crate::app::{App, SearchMode};
 use crate::package::models::PackageSource;
 use crate::ui::components::panel;
+use crate::ui::layout::vertical_content;
 use crate::ui::theme::Theme;
 use crate::ui::{ClickAction, HitArea};
 use ratatui::layout::{Constraint, Layout, Rect};
@@ -47,14 +48,14 @@ pub fn draw(frame: &mut Frame, area: Rect, app: &App, hits: &mut Vec<HitArea>) {
             Paragraph::new(app.i18n.text("search.no_query"))
                 .style(Theme::muted())
                 .wrap(Wrap { trim: true }),
-            inner,
+            vertical_content(inner, 2),
         );
     } else if app.results.is_empty() && !app.search_loading {
         frame.render_widget(
             Paragraph::new(app.i18n.text("search.empty"))
                 .style(Theme::muted())
                 .wrap(Wrap { trim: true }),
-            inner,
+            vertical_content(inner, 2),
         );
     } else {
         let page_size = app.config.results_per_page.max(1);
@@ -121,7 +122,7 @@ pub fn draw(frame: &mut Frame, area: Rect, app: &App, hits: &mut Vec<HitArea>) {
         if app.selected.is_empty() {
             frame.render_widget(
                 Paragraph::new(app.i18n.text("search.none_selected")).style(Theme::muted()),
-                selected_inner,
+                vertical_content(selected_inner, 1),
             );
         } else {
             let selected_start = app
